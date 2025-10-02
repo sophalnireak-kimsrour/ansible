@@ -1,0 +1,40 @@
+---
+- name: Set redpanda_data_dir variable
+  set_fact:
+    redpanda_data_dir: /opt/redpanda/redpanda-data
+
+- name: Create redpanda data directory
+  file:
+    path: "{{ redpanda_data_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Create redpanda directory
+  become: true
+  file:
+    path: /opt/redpanda
+    state: directory
+    mode: '0755'
+
+- name: Template docker-compose file
+  become: true
+  template:
+    src: docker-compose.yaml.j2
+    dest: /opt/redpanda/docker-compose.yaml
+
+- name: Start keycloak service with docker-compose
+  become: true
+  ansible.builtin.shell: "docker-compose up --detached"
+  args:
+    chdir: /opt/redpanda
+
+- name: Show running containers
+  become: true
+  ansible.builtin.shell: docker ps
+  register: running_containers
+  # This command doesn’t change state, so:
+  changed_when: false
+
+- name: Display result of docker ps
+  ansible.builtin.debug:
+    msg: "{{ running_containers.stdout_lines }}"

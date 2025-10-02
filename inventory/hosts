@@ -1,0 +1,10 @@
+[all]
+localhost ansible_connection=local
+
+[contabo]
+147.93.158.14
+
+[contabo:vars]
+ansible_ssh_private_key_file=~/.ssh/id_rsa
+ansible_user=jenkin
+ansible_become_pass=Wing@1234

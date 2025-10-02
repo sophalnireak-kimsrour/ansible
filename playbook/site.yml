@@ -1,0 +1,6 @@
+---
+- name: My First Playbook
+  hosts: contabo
+  become: true
+  roles:
+    - ping

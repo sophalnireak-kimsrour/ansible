@@ -1,0 +1,26 @@
+---
+- name: Set nexus_data_dir variable
+  set_fact:
+    nexus_data_dir: /opt/nexus-data
+
+- name: Create nexus data directory
+  file:
+    path: "{{ nexus_data_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Create nexus directory
+  file:
+    path: /opt/nexus
+    state: directory
+    mode: '0755'
+
+- name: Template docker-compose file
+  template:
+    src: docker-compose.yaml.j2
+    dest: /opt/nexus/docker-compose.yaml
+
+- name: Start nexus container
+  community.docker.docker_compose:
+    project_src: /opt/nexus
+    state: present

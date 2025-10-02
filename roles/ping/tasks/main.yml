@@ -1,0 +1,24 @@
+---
+- name: Ping all hosts
+  ping:
+
+- name: Create keycloak directory structure
+  ansible.builtin.file:
+    path: /opt/keycloak/certs
+    state: directory
+    mode: '0755'
+
+- name: Copy keycloak docker compose file
+  ansible.builtin.copy:
+    src: keycloak/docker-compose.yaml
+    dest: /opt/keycloak/docker-compose.yaml
+
+- name: Copy keycloak certificates
+  ansible.builtin.copy:
+    src: keycloak/certs/
+    dest: /opt/keycloak/certs/
+
+- name: Start keycloak service with docker-compose
+  ansible.builtin.command: docker-compose up -d
+  args:
+    chdir: /opt/keycloak

@@ -1,0 +1,5 @@
+---
+- hosts: contabo
+  become: yes
+  roles:
+    - setup-nexus

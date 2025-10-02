@@ -1,0 +1,23 @@
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:latest
+    command:
+      - redpanda
+      - start
+      - --smp
+      - '1'
+      - --memory
+      - 1G
+      - --overprovisioned
+      - --node-id
+      - '0'
+      - --kafka-addr
+      - PLAINTEXT://0.0.0.0:9092,OUTSIDE://0.0.0.0:19092
+      - --advertise-kafka-addr
+      - PLAINTEXT://redpanda:9092,OUTSIDE://localhost:19092
+    ports:
+      - 19092:19092 # Kafka API (external)
+      - 9092:9092   # Kafka API (internal)
+      - 9644:9644   # Admin API
+    volumes:
+      - "{{ redpanda_data_dir }}:/var/lib/redpanda/data"

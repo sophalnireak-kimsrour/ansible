@@ -1,0 +1,31 @@
+---
+- name: Create keycloak directory structure
+  become: true
+  ansible.builtin.file:
+    path: /home/jenkin/keycloak/certs
+    state: directory
+    mode: '0755'
+
+- name: Copy keycloak docker compose file
+  become: true
+  ansible.builtin.copy:
+    src: docker-compose.yaml
+    dest: /home/jenkin/keycloak/docker-compose.yaml
+
+- name: Copy keycloak Dockerfile
+  become: true
+  ansible.builtin.copy:
+    src: Dockerfile
+    dest: /home/jenkin/keycloak/Dockerfile
+
+- name: Copy keycloak certificates
+  become: true
+  ansible.builtin.copy:
+    src: certs/
+    dest: /home/jenkin/keycloak/certs/
+
+- name: Start keycloak service with docker-compose
+  become: true
+  ansible.builtin.command: docker compose up -d
+  args:
+    chdir: /home/jenkin/keycloak

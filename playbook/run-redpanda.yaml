@@ -1,0 +1,5 @@
+---
+- hosts: contabo
+  become: true
+  roles:
+    - setup-redpanda

@@ -1,0 +1,31 @@
+---
+- hosts: contabo
+  become: yes
+  vars:
+    image_names:
+      - "hello-world"
+      - "alpine"
+    image_tag: "dev-latest"
+
+  tasks:
+    - name: Save docker images
+      delegate_to: localhost
+      shell: "docker save {{ item }}:{{ image_tag }} -o /tmp/{{ item }}_{{ image_tag }}.tar"
+      with_items: "{{ image_names }}"
+
+    - name: Copy docker images to remote
+      copy:
+        src: "/tmp/{{ item }}_{{ image_tag }}.tar"
+        dest: "/tmp/{{ item }}_{{ image_tag }}.tar"
+      with_items: "{{ image_names }}"
+
+    - name: Load docker images
+      shell: "docker load -i /tmp/{{ item }}_{{ image_tag }}.tar"
+      with_items: "{{ image_names }}"
+
+    - name: Clean up local tar files
+      delegate_to: localhost
+      file:
+        path: "/tmp/{{ item }}_{{ image_tag }}.tar"
+        state: absent
+      with_items: "{{ image_names }}"
